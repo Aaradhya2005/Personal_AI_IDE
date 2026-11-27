@@ -51,9 +51,14 @@ export default function FileExplorer({
     useState(false);
   
     const loadRootFiles = () => {
+      const workspaceRoot =
+        (window as any).electronAPI.getWorkspaceRoot();
+
       const files =
-        (window as any).electronAPI.getDirectoryContents("../");
-    
+        (window as any).electronAPI.getDirectoryContents(
+          workspaceRoot
+        );
+
       setRootFiles(files);
     };
     
@@ -270,30 +275,28 @@ export default function FileExplorer({
                   if (!selectedEntry) return;
                   if (!newFileName.trim()) return;
 
-                  const parentPath =
-                    selectedEntry.isDirectory
+                    const parentPath = selectedEntry.isDirectory
                       ? selectedEntry.path
-                      : selectedEntry.path.substring(
-                          0,
-                          selectedEntry.path.lastIndexOf(
-                            "\\"
-                          )
+                      : (window as any).electronAPI.getParentPath(
+                          selectedEntry.path
                         );
 
-                  const newFilePath =
-                    parentPath +
-                    "\\" +
-                    newFileName;
+                    const newFilePath =
+                      (window as any).electronAPI.joinPath(
+                        parentPath,
+                        newFileName.trim()
+                      );
 
+                    // Actually create the file first
                     (window as any).electronAPI.createFile(
                       newFilePath
                     );
-                    
+
+                    // Refresh Explorer and open the new file
                     loadRootFiles();
                     refreshFolder(parentPath);
-                    
                     openFile(newFilePath);
-                    
+
                     setShowNewFileModal(false);
                     setNewFileName("");
                     setSelectedEntry(null);
@@ -334,23 +337,20 @@ export default function FileExplorer({
             if (!selectedEntry) return;
             if (!newFolderName.trim()) return;
 
-            const parentPath =
-              selectedEntry.isDirectory
+              const parentPath = selectedEntry.isDirectory
                 ? selectedEntry.path
-                : selectedEntry.path.substring(
-                    0,
-                    selectedEntry.path.lastIndexOf("\\")
+                : (window as any).electronAPI.getParentPath(
+                    selectedEntry.path
                   );
 
-            const newFolderPath =
-              parentPath +
-              "\\" +
-              newFolderName;
-
-            (window as any).electronAPI.createFolder(
-              newFolderPath
-            );
-
+              const newFolderPath =
+                (window as any).electronAPI.joinPath(
+                  parentPath,
+                  newFolderName.trim()
+                );
+              (window as any).electronAPI.createFolder(
+                newFolderPath
+              );
             loadRootFiles();
             refreshFolder(parentPath);
 
@@ -394,21 +394,20 @@ export default function FileExplorer({
             if (!selectedEntry) return;
             if (!renameValue.trim()) return;
 
-            const parentPath =
-              selectedEntry.path.substring(
-                0,
-                selectedEntry.path.lastIndexOf("\\")
+              const parentPath =
+                (window as any).electronAPI.getParentPath(
+                  selectedEntry.path
+                );
+
+              const newPath =
+                (window as any).electronAPI.joinPath(
+                  parentPath,
+                  renameValue.trim()
+                );
+              (window as any).electronAPI.renamePath(
+                selectedEntry.path,
+                newPath
               );
-
-            const newPath =
-              parentPath +
-              "\\" +
-              renameValue;
-
-            (window as any).electronAPI.renamePath(
-              selectedEntry.path,
-              newPath
-            );
 
             loadRootFiles();
             refreshFolder(parentPath);
@@ -446,11 +445,10 @@ export default function FileExplorer({
       <div className="modal-buttons">
         <button
           onClick={() => {
-            const parentPath =
-              selectedEntry.path.substring(
-                0,
-                selectedEntry.path.lastIndexOf("\\")
-              );
+              const parentPath =
+                (window as any).electronAPI.getParentPath(
+                  selectedEntry.path
+                );
 
             (window as any).electronAPI.deletePath(
               selectedEntry.path

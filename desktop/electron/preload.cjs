@@ -3,6 +3,19 @@ const fs = require("fs");
 const path = require("path");
 
 contextBridge.exposeInMainWorld("electronAPI", {
+
+  getWorkspaceRoot: () => {
+    return path.resolve(__dirname, "../..");
+  },
+
+  joinPath: (...parts) => {
+    return path.join(...parts);
+  },
+
+  getParentPath: (targetPath) => {
+    return path.dirname(targetPath);
+  },
+
   readDirectory: (dirPath) => {
     return fs.readdirSync(dirPath, {
       withFileTypes: true,
