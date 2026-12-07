@@ -1,3 +1,4 @@
+import ChatPanel from "./components/ChatPanel";
 import "./App.css";
 import Editor from "@monaco-editor/react";
 import TerminalPanel from "./components/Terminal";
@@ -71,18 +72,14 @@ function App() {
           />
         </div>
 
-        <div className="agent">
-  <h3>AI Agent</h3>
-
-  <button onClick={saveFile}>
-  Save File
-</button>
-
-  <textarea placeholder="Ask the agent to modify code..." />
-
-  <button>Run Agent</button>
-</div>
-      </div>
+          <div className="agent">
+            <ChatPanel
+              currentFile={currentFile}
+              editorContent={editorContent}
+            />
+          </div>
+          
+          </div>
 
       <div className="terminal">
               <TerminalPanel />

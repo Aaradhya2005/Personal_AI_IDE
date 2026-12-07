@@ -5,8 +5,26 @@ const path = require("path");
 contextBridge.exposeInMainWorld("electronAPI", {
 
   getWorkspaceRoot: () => {
-    return path.resolve(__dirname, "../..");
-  },
+  return ipcRenderer.invoke("workspace:get-root");
+},
+
+getLLMStatus: () => {
+  return ipcRenderer.invoke("llm:get-status");
+},
+
+onLLMStatus: (callback) => {
+  const listener = (_, status) => callback(status);
+
+  ipcRenderer.on("llm:status", listener);
+
+  return () => {
+    ipcRenderer.removeListener("llm:status", listener);
+  };
+},
+
+openFolder: () => {
+  return ipcRenderer.invoke("workspace:open-folder");
+},
 
   joinPath: (...parts) => {
     return path.join(...parts);

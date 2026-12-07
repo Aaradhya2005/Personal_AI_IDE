@@ -41,15 +41,16 @@ body,
 }
 
 .agent {
-  width: 300px;
+  width: 320px;
+  min-width: 320px;
   border-left: 1px solid #333;
   background: #252526;
   color: white;
-  padding: 10px;
-
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
+
 .terminal {
   height: 220px;
   border-top: 1px solid #333;
